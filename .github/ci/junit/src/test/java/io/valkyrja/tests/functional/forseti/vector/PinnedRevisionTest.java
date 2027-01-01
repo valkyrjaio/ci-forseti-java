@@ -31,7 +31,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 final class PinnedRevisionTest {
 
-    private static final String VECTORS = "component/sample/vectors/";
+    /** The file that each of these states changes. */
+    private static final Map<String, String> CHANGED_FILES =
+            Map.of(
+                    "changed-vector", "component/sample/vectors/greeter.greet.json",
+                    "new-vector", "component/sample/vectors/greeter.leave.json",
+                    "new-directory", "component/added/vectors/greeter.greet.json",
+                    "changed-elsewhere", "NOTES.md",
+                    "broken-index", ".git/index");
 
     @TempDir Path directory;
 
@@ -81,30 +88,30 @@ final class PinnedRevisionTest {
 
         pin = repository.commit();
 
+        if (CHANGED_FILES.containsKey(state)) {
+            Files.createDirectories(root.resolve("component/added/vectors"));
+            Files.writeString(root.resolve(CHANGED_FILES.get(state)), "{}");
+
+            return new Checkout(root, environment);
+        }
+
+        return buildCommitted(state, repository, environment);
+    }
+
+    /** Build a state that changes no file of the repository. */
+    private Checkout buildCommitted(
+            String state, GitRepositoryFixture repository, Map<String, String> environment)
+            throws IOException {
+        Path root = repository.root();
+
         switch (state) {
             case "at-the-pin" -> {}
             case "at-another-revision" -> repository.commit();
-            case "changed-vector" ->
-                    Files.writeString(root.resolve(VECTORS + "greeter.greet.json"), "{}");
-            case "new-vector" ->
-                    Files.writeString(root.resolve(VECTORS + "greeter.leave.json"), "{}");
-            case "new-directory" -> {
-                Path vectors = root.resolve("component/added/vectors");
-
-                Files.createDirectories(vectors);
-                Files.writeString(vectors.resolve("greeter.greet.json"), "{}");
-            }
-            case "changed-elsewhere" -> Files.writeString(root.resolve("NOTES.md"), "Notes");
-            case "broken-index" -> Files.writeString(root.resolve(".git/index"), "broken");
-            case "inside-another-repository" -> {
-                return new Checkout(root.resolve("copy"), environment);
-            }
+            case "inside-another-repository" -> root = root.resolve("copy");
             case "git-variable-names-another-repository" ->
                     environment.put("GIT_DIR", createOtherRepository());
-            case "through-a-symbolic-link" -> {
-                return new Checkout(
-                        Files.createSymbolicLink(directory.resolve("link"), root), environment);
-            }
+            case "through-a-symbolic-link" ->
+                    root = Files.createSymbolicLink(directory.resolve("link"), root);
             default -> throw new IllegalArgumentException("Unknown state `" + state + "`");
         }
 
