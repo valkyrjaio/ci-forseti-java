@@ -6,6 +6,8 @@
  * Released under the MIT License. See LICENSE.md for details.
  */
 
+package io.valkyrja.tests.unit.forseti.support;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
