@@ -28,6 +28,43 @@ dependencies {
 
 Replace `<version>` with a version from the [releases page][releases url].
 
+Usage
+-----
+
+A repository that runs the vectors has a `parity.json` at its root. The file
+pins a revision of Forseti, and it declares the components that must pass:
+
+```json
+{
+  "vectors": "0123456789abcdef0123456789abcdef01234567",
+  "components": ["container"]
+}
+```
+
+`VALKYRJA_VECTORS_PATH` names a checkout of Forseti at that revision. The
+package reads the checkout, and it never downloads one.
+
+`VectorLoader` gives the cases of one operation. A map whose only key is
+`fixture` becomes the path of a copy, so a test can change the file:
+
+```java
+import io.valkyrja.forseti.checkout.Checkout;
+import io.valkyrja.forseti.manifest.Manifest;
+import io.valkyrja.forseti.vector.VectorLoader;
+import io.valkyrja.forseti.vector.data.VectorCase;
+import java.nio.file.Path;
+
+VectorLoader loader =
+        new VectorLoader(Checkout.fromEnvironment(), new Manifest(Path.of("parity.json")));
+
+for (VectorCase item : loader.getCases("container.manager.child-container.get-service")) {
+    // item.input(), and one of item.expect(), item.throwsName() and item.fails()
+}
+```
+
+A `VectorDefectException` reports a manifest, a checkout or a vector file that
+is not valid. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
+
 Versioning and Release Process
 ------------------------------
 
@@ -60,6 +97,7 @@ This package is open-source software licensed under the
 
 [releases url]: https://github.com/valkyrjaio/ci-forseti-java/releases
 [forseti url]: https://github.com/valkyrjaio/forseti
+[harness url]: https://github.com/valkyrjaio/architecture/blob/master/convention/TEST_VECTOR_HARNESS.md
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
 [security vulnerabilities url]: https://github.com/valkyrjaio/.github/blob/26.x/SECURITY.md

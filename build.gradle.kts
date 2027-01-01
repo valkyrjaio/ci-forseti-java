@@ -40,6 +40,11 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+    compileOnly("org.jspecify:jspecify:1.0.1")
+}
+
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
