@@ -1,12 +1,12 @@
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-package io.valkyrja.template.archunit;
+package io.valkyrja.forseti.archunit;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -18,7 +18,7 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
 @AnalyzeClasses(
-        packages = "io.valkyrja.template",
+        packages = "io.valkyrja.forseti",
         importOptions = ImportOption.DoNotIncludeTests.class)
 public class ArchitectureTest {
 

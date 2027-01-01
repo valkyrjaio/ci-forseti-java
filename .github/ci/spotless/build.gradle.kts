@@ -1,5 +1,5 @@
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
@@ -53,6 +53,6 @@ spotless {
             ".github/ci/archunit/src/test/java/**/*.java",
         )
         googleJavaFormat("1.27.0").aosp()
-        licenseHeader(CopyrightHeader.block("Project Template"))
+        licenseHeader(CopyrightHeader.block("Valkyrja Forseti"))
     }
 }

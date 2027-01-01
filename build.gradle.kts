@@ -1,5 +1,5 @@
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
@@ -28,7 +28,7 @@ tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
 }
 
 group = "io.valkyrja"
-version = "26.0.0"
+version = "27.0.0"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
@@ -41,10 +41,6 @@ repositories {
     mavenCentral()
 }
 
-dependencies {
-    implementation("io.valkyrja:valkyrja:26.14.2")
-}
-
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
@@ -54,9 +50,9 @@ publishing {
         create<MavenPublication>("maven") {
             from(components["java"])
             pom {
-                name.set("Valkyrja Template")
-                description.set("A Java package template for the Valkyrja Framework.")
-                url.set("https://github.com/valkyrjaio/java-template")
+                name.set("Valkyrja Forseti")
+                description.set("The Forseti test vector harness for the Valkyrja Project.")
+                url.set("https://github.com/valkyrjaio/ci-forseti-java")
                 licenses {
                     license {
                         name.set("MIT License")
@@ -71,9 +67,9 @@ publishing {
                     }
                 }
                 scm {
-                    connection.set("scm:git:git://github.com/valkyrjaio/java-template.git")
-                    developerConnection.set("scm:git:ssh://github.com/valkyrjaio/java-template.git")
-                    url.set("https://github.com/valkyrjaio/java-template")
+                    connection.set("scm:git:git://github.com/valkyrjaio/ci-forseti-java.git")
+                    developerConnection.set("scm:git:ssh://github.com/valkyrjaio/ci-forseti-java.git")
+                    url.set("https://github.com/valkyrjaio/ci-forseti-java")
                 }
             }
         }
