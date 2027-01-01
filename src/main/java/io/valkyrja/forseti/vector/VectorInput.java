@@ -63,10 +63,11 @@ public final class VectorInput {
     }
 
     /** Read a whole number. */
+    @SuppressWarnings("java:S2111")
     public static long integer(@Nullable Object value) {
         if (value instanceof Number number) {
             try {
-                // The text of a double is a rounded value, and the constructor takes the exact one.
+                // BigDecimal.valueOf reads the text of a double, which is a rounded value.
                 BigDecimal decimal =
                         number instanceof Double
                                 ? new BigDecimal(number.doubleValue())

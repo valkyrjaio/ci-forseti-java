@@ -32,8 +32,10 @@ final class ReadInputTest {
     @ParameterizedTest
     @MethodSource("provideCases")
     void vector(Map<String, Object> input, Map<String, Object> expect) {
+        String name = (String) input.get("read");
+
         if (expect.get("status").equals("pass")) {
-            Object result = read((String) input.get("read"), input);
+            Object result = read(name, input);
             Object expected = expect.get("result");
 
             // Jackson gives the smallest type that holds a whole number, and the read gives a long.
@@ -47,10 +49,7 @@ final class ReadInputTest {
         assertEquals("defect", expect.get("status"));
 
         String message =
-                assertThrows(
-                                VectorDefectException.class,
-                                () -> read((String) input.get("read"), input))
-                        .getMessage();
+                assertThrows(VectorDefectException.class, () -> read(name, input)).getMessage();
 
         for (Object text : (List<?>) expect.get("messageContains")) {
             assertTrue(message.contains((String) text), message);
