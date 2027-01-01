@@ -8,6 +8,7 @@
 
 package io.valkyrja.tests.unit.forseti.vector;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,6 +32,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -200,7 +202,7 @@ final class VectorRunnerTest {
     @ParameterizedTest
     @MethodSource("provideSameResults")
     void sameComparesAnObjectByIdentityAndAPlainValueByValue(
-            Object first, Object second, boolean same) throws Exception {
+            Object first, Object second, boolean same) throws Throwable {
         List<Object> steps =
                 List.of(
                         Map.of("call", "first"),
@@ -215,7 +217,7 @@ final class VectorRunnerTest {
     }
 
     @Test
-    void aCaughtSameStepKeepsNull() throws Exception {
+    void aCaughtSameStepKeepsNull() throws Throwable {
         List<Object> steps =
                 List.of(
                         Map.of("call", "a"),
@@ -253,13 +255,50 @@ final class VectorRunnerTest {
     void aStepNeverCatchesAFatalErrorOfTheSource() {
         VectorRunner runner = new VectorRunner(TREES);
         List<Object> steps = List.of(Map.of("call", "a", "catches", true));
-        VectorStepConsumerContract consumer =
+        VectorStepConsumerContract<RuntimeException> consumer =
                 step -> {
                     throw SampleErrorFixture.getAssertionError();
                 };
 
         assertThrows(AssertionError.class, () -> runner.runSteps(steps, consumer));
         assertThrows(AssertionError.class, () -> runner.runNestedSteps(steps, consumer));
+    }
+
+    @Test
+    void aCaughtThrowableKeepsNullForSame() throws Throwable {
+        VectorRunner runner = new VectorRunner(TREES);
+        List<Object> steps =
+                List.of(
+                        Map.of("call", "throw", "catches", true),
+                        Map.of("call", "a"),
+                        Map.of("call", "same", "args", List.of(0, 1)),
+                        Map.of("call", "same", "args", List.of(1, 1)));
+        VectorStepConsumerContract<RuntimeException> consumer =
+                step -> {
+                    if (step.call().equals("throw")) {
+                        throw new SampleFirstExceptionFixture(null, null);
+                    }
+
+                    return 1;
+                };
+
+        assertEquals(List.of(NAME, 1, false, true), runner.runSteps(steps, consumer));
+        assertDoesNotThrow(() -> runner.runNestedSteps(steps, consumer));
+    }
+
+    @Test
+    void aFactoryWithNoCheckedExceptionCanRunNestedSteps() {
+        VectorRunner runner = new VectorRunner(TREES);
+        List<Object> steps = List.of(Map.of("call", "a"), Map.of("call", "b"));
+        List<String> calls = new ArrayList<>();
+        Supplier<List<String>> factory =
+                () -> {
+                    runner.runNestedSteps(steps, step -> calls.add(step.call()));
+
+                    return calls;
+                };
+
+        assertEquals(List.of("a", "b"), factory.get());
     }
 
     @Test

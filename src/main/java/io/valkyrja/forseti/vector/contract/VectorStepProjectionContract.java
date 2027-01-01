@@ -15,5 +15,5 @@ import org.jspecify.annotations.Nullable;
 public interface VectorStepProjectionContract {
 
     /** Turn the raw result of a step into neutral data. */
-    @Nullable Object project(VectorStep step, @Nullable Object result) throws Exception;
+    @Nullable Object project(VectorStep step, @Nullable Object result) throws Throwable;
 }

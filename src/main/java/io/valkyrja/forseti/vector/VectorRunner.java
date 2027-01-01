@@ -93,7 +93,7 @@ public final class VectorRunner {
      * @param consumer Runs one step, and gives its result as neutral data
      */
     public List<@Nullable Object> runSteps(
-            @Nullable Object steps, VectorStepConsumerContract consumer) throws Exception {
+            @Nullable Object steps, VectorStepConsumerContract<?> consumer) throws Throwable {
         return runSteps(steps, consumer, (step, result) -> result);
     }
 
@@ -106,9 +106,9 @@ public final class VectorRunner {
      */
     public List<@Nullable Object> runSteps(
             @Nullable Object steps,
-            VectorStepConsumerContract consumer,
+            VectorStepConsumerContract<?> consumer,
             VectorStepProjectionContract projection)
-            throws Exception {
+            throws Throwable {
         List<VectorStep> list = VectorStepFactory.fromInput(steps, "parent");
         List<@Nullable Object> raw = new ArrayList<>();
         List<@Nullable Object> results = new ArrayList<>();
@@ -121,20 +121,20 @@ public final class VectorRunner {
 
                 results.add(projectStep(step, result, projection));
                 raw.add(result);
-            } catch (Exception exception) {
-                if (isFinal(exception)) {
-                    throw exception;
+            } catch (Throwable throwable) {
+                if (isFinal(throwable)) {
+                    throw throwable;
                 }
 
                 if (step.catches()) {
                     raw.add(null);
-                    results.add(getName(exception));
+                    results.add(getName(throwable));
 
                     continue;
                 }
 
                 if (index == list.size() - 1) {
-                    throw exception;
+                    throw throwable;
                 }
 
                 throw new VectorFailureException(
@@ -143,8 +143,8 @@ public final class VectorRunner {
                                 + " `"
                                 + step.call()
                                 + "` threw before the last step: "
-                                + describe(exception),
-                        exception);
+                                + describe(throwable),
+                        throwable);
             }
         }
 
@@ -157,16 +157,16 @@ public final class VectorRunner {
      * @param steps The list of steps
      * @param consumer Runs one step. A step that names no object has no `on`
      */
-    public void runNestedSteps(@Nullable Object steps, VectorStepConsumerContract consumer)
-            throws Exception {
+    public <E extends Throwable> void runNestedSteps(
+            @Nullable Object steps, VectorStepConsumerContract<E> consumer) throws E {
         List<@Nullable Object> raw = new ArrayList<>();
 
         for (VectorStep step : VectorStepFactory.fromInput(steps, null)) {
             try {
                 raw.add(runStep(step, raw, consumer));
-            } catch (Exception exception) {
-                if (!step.catches() || isFinal(exception)) {
-                    throw exception;
+            } catch (Throwable throwable) {
+                if (!step.catches() || isFinal(throwable)) {
+                    throw throwable;
                 }
 
                 raw.add(null);
@@ -179,9 +179,9 @@ public final class VectorRunner {
      *
      * @param raw The raw result of each earlier step
      */
-    private static @Nullable Object runStep(
-            VectorStep step, List<@Nullable Object> raw, VectorStepConsumerContract consumer)
-            throws Exception {
+    private static <E extends Throwable> @Nullable Object runStep(
+            VectorStep step, List<@Nullable Object> raw, VectorStepConsumerContract<E> consumer)
+            throws E {
         Object result =
                 isSameStep(step)
                         ? isSame(getEarlierResult(step, 0, raw), getEarlierResult(step, 1, raw))
@@ -192,7 +192,7 @@ public final class VectorRunner {
 
     private static @Nullable Object projectStep(
             VectorStep step, @Nullable Object result, VectorStepProjectionContract projection)
-            throws Exception {
+            throws Throwable {
         return step.catches() || isSameStep(step) ? result : projection.project(step, result);
     }
 
@@ -323,7 +323,9 @@ public final class VectorRunner {
      * Check whether a throwable is no result of the operation, so it leaves the steps unchanged.
      */
     private boolean isFinal(Throwable throwable) {
-        return getDefect(throwable).isPresent() || getFailureOfThrowable(throwable).isPresent();
+        return throwable instanceof Error
+                || getDefect(throwable).isPresent()
+                || getFailureOfThrowable(throwable).isPresent();
     }
 
     /**

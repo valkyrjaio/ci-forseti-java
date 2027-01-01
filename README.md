@@ -129,14 +129,18 @@ Outcome outcome =
                                 VectorInput.map(input).get("steps"),
                                 step ->
                                         switch (step.call()) {
-                                            case "add" -> counter.add(VectorInput.integer(step.getArgument(0)));
+                                            case "add" -> {
+                                                counter.add(VectorInput.integer(step.getArgument(0)));
+                                                yield null;
+                                            }
                                             case "total" -> counter.getTotal();
                                             default -> throw new VectorDefectException("The test maps no call `" + step.call() + "`");
                                         }));
 ```
 
 A third argument turns the raw result of a step into neutral data.
-`runNestedSteps()` runs the steps that an argument of a call holds.
+`runNestedSteps()` runs the steps that an argument of a call holds. A factory can
+call it, because it throws only what your lambda throws.
 
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
