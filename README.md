@@ -26,7 +26,7 @@ dependencies {
 }
 ```
 
-The Maven Central badge shows the latest version.
+Replace `<version>` with a version from the [releases page][releases url].
 
 Versioning and Release Process
 ------------------------------
@@ -58,6 +58,7 @@ License
 This package is open-source software licensed under the
 [MIT license][MIT license url]. See [`LICENSE.md`](./LICENSE.md).
 
+[releases url]: https://github.com/valkyrjaio/ci-forseti-java/releases
 [forseti url]: https://github.com/valkyrjaio/forseti
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
