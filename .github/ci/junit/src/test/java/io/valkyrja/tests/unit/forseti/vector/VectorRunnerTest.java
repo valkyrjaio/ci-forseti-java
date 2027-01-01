@@ -10,12 +10,15 @@ package io.valkyrja.tests.unit.forseti.vector;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.valkyrja.forseti.outcome.data.Outcome;
 import io.valkyrja.forseti.outcome.enum_.OutcomeStatus;
+import io.valkyrja.forseti.throwable.exception.VectorDefectException;
 import io.valkyrja.forseti.vector.CodeTrees;
 import io.valkyrja.forseti.vector.VectorRunner;
 import io.valkyrja.forseti.vector.contract.VectorConsumerContract;
+import io.valkyrja.forseti.vector.contract.VectorStepConsumerContract;
 import io.valkyrja.forseti.vector.data.AnyOrderList;
 import io.valkyrja.forseti.vector.data.VectorCase;
 import io.valkyrja.forseti.vector.enum_.Comparison;
@@ -23,6 +26,8 @@ import io.valkyrja.tests.fixtures.forseti.SampleFixture;
 import io.valkyrja.tests.fixtures.forseti.source.SampleErrorFixture;
 import io.valkyrja.tests.fixtures.forseti.source.SampleFirstExceptionFixture;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -31,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.opentest4j.TestAbortedException;
 
 final class VectorRunnerTest {
@@ -174,6 +180,101 @@ final class VectorRunnerTest {
         assertEquals(new AnyOrderList(List.of(1, 2)), VectorRunner.anyOrder(List.of(1, 2)));
         assertEquals(Map.of("a", 1), VectorRunner.anyOrder(Map.of("a", 1)));
         assertNull(VectorRunner.anyOrder(null));
+    }
+
+    static Stream<Arguments> provideSameResults() {
+        Object object = new Object();
+
+        return Stream.of(
+                Arguments.of(object, object, true),
+                Arguments.of(object, new Object(), false),
+                Arguments.of(new ArrayList<>(), new ArrayList<>(), false),
+                Arguments.of(null, null, true),
+                Arguments.of(null, 1, false),
+                Arguments.of(1000L, Long.valueOf("1000"), true),
+                Arguments.of(1, 2, false),
+                Arguments.of("text", String.join("", "te", "xt"), true),
+                Arguments.of(true, false, false));
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideSameResults")
+    void sameComparesAnObjectByIdentityAndAPlainValueByValue(
+            Object first, Object second, boolean same) throws Exception {
+        List<Object> steps =
+                List.of(
+                        Map.of("call", "first"),
+                        Map.of("call", "second"),
+                        Map.of("call", "same", "args", List.of(0, 1)));
+
+        assertEquals(
+                same,
+                new VectorRunner(TREES)
+                        .runSteps(steps, step -> step.call().equals("first") ? first : second)
+                        .get(2));
+    }
+
+    @Test
+    void aCaughtSameStepKeepsNull() throws Exception {
+        List<Object> steps =
+                List.of(
+                        Map.of("call", "a"),
+                        Map.of("call", "same", "args", List.of(0, 0), "catches", true));
+
+        assertEquals(Arrays.asList(1, null), new VectorRunner(TREES).runSteps(steps, step -> 1));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 1})
+    void aSameStepNamesAnEarlierStep(int index) {
+        VectorRunner runner = new VectorRunner(TREES);
+        List<Object> steps =
+                List.of(Map.of("call", "a"), Map.of("call", "same", "args", List.of(0, index)));
+
+        assertEquals(
+                "The step `same` names the step " + index + ", which did not run yet",
+                assertThrows(VectorDefectException.class, () -> runner.runSteps(steps, step -> 1))
+                        .getMessage());
+    }
+
+    @Test
+    void aSameStepNamesTwoSteps() {
+        VectorRunner runner = new VectorRunner(TREES);
+        List<Object> steps =
+                List.of(Map.of("call", "a"), Map.of("call", "same", "args", List.of(0)));
+
+        assertEquals(
+                "The test reads an integer, and the vector holds null",
+                assertThrows(VectorDefectException.class, () -> runner.runSteps(steps, step -> 1))
+                        .getMessage());
+    }
+
+    @Test
+    void aStepNeverCatchesAFatalErrorOfTheSource() {
+        VectorRunner runner = new VectorRunner(TREES);
+        List<Object> steps = List.of(Map.of("call", "a", "catches", true));
+        VectorStepConsumerContract consumer =
+                step -> {
+                    throw SampleErrorFixture.getAssertionError();
+                };
+
+        assertThrows(AssertionError.class, () -> runner.runSteps(steps, consumer));
+        assertThrows(AssertionError.class, () -> runner.runNestedSteps(steps, consumer));
+    }
+
+    @Test
+    void aNestedStepDoesNotCatchADefect() {
+        VectorRunner runner = new VectorRunner(TREES);
+        List<Object> steps = List.of(Map.of("call", "a", "catches", true));
+
+        assertThrows(
+                VectorDefectException.class,
+                () ->
+                        runner.runNestedSteps(
+                                steps,
+                                step -> {
+                                    throw new VectorDefectException("a");
+                                }));
     }
 
     private static VectorCase getCase(String throwsName, boolean fails) {

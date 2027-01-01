@@ -15,9 +15,14 @@ import io.valkyrja.forseti.support.ValueText;
 import io.valkyrja.forseti.throwable.exception.VectorDefectException;
 import io.valkyrja.forseti.throwable.exception.VectorFailureException;
 import io.valkyrja.forseti.vector.contract.VectorConsumerContract;
+import io.valkyrja.forseti.vector.contract.VectorStepConsumerContract;
+import io.valkyrja.forseti.vector.contract.VectorStepProjectionContract;
 import io.valkyrja.forseti.vector.data.AnyOrderList;
 import io.valkyrja.forseti.vector.data.VectorCase;
+import io.valkyrja.forseti.vector.data.VectorStep;
 import io.valkyrja.forseti.vector.enum_.Comparison;
+import io.valkyrja.forseti.vector.factory.VectorStepFactory;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -81,6 +86,141 @@ public final class VectorRunner {
                         + outcome.message());
     }
 
+    /**
+     * Run the steps of an input in order, and get the result of each step.
+     *
+     * @param steps The `steps` of the input
+     * @param consumer Runs one step, and gives its result as neutral data
+     */
+    public List<@Nullable Object> runSteps(
+            @Nullable Object steps, VectorStepConsumerContract consumer) throws Exception {
+        return runSteps(steps, consumer, (step, result) -> result);
+    }
+
+    /**
+     * Run the steps of an input in order, and get the result of each step.
+     *
+     * @param steps The `steps` of the input
+     * @param consumer Runs one step, and gives its raw result
+     * @param projection Turns a raw result into neutral data
+     */
+    public List<@Nullable Object> runSteps(
+            @Nullable Object steps,
+            VectorStepConsumerContract consumer,
+            VectorStepProjectionContract projection)
+            throws Exception {
+        List<VectorStep> list = VectorStepFactory.fromInput(steps, "parent");
+        List<@Nullable Object> raw = new ArrayList<>();
+        List<@Nullable Object> results = new ArrayList<>();
+
+        for (VectorStep step : list) {
+            int index = results.size();
+
+            try {
+                Object result = runStep(step, raw, consumer);
+
+                results.add(projectStep(step, result, projection));
+                raw.add(result);
+            } catch (Exception exception) {
+                if (isFinal(exception)) {
+                    throw exception;
+                }
+
+                if (step.catches()) {
+                    raw.add(null);
+                    results.add(getName(exception));
+
+                    continue;
+                }
+
+                if (index == list.size() - 1) {
+                    throw exception;
+                }
+
+                throw new VectorFailureException(
+                        "Step "
+                                + index
+                                + " `"
+                                + step.call()
+                                + "` threw before the last step: "
+                                + describe(exception),
+                        exception);
+            }
+        }
+
+        return results;
+    }
+
+    /**
+     * Run a list of steps inside a call, such as the steps of a factory.
+     *
+     * @param steps The list of steps
+     * @param consumer Runs one step. A step that names no object has no `on`
+     */
+    public void runNestedSteps(@Nullable Object steps, VectorStepConsumerContract consumer)
+            throws Exception {
+        List<@Nullable Object> raw = new ArrayList<>();
+
+        for (VectorStep step : VectorStepFactory.fromInput(steps, null)) {
+            try {
+                raw.add(runStep(step, raw, consumer));
+            } catch (Exception exception) {
+                if (!step.catches() || isFinal(exception)) {
+                    throw exception;
+                }
+
+                raw.add(null);
+            }
+        }
+    }
+
+    /**
+     * Run one step, and get its raw result.
+     *
+     * @param raw The raw result of each earlier step
+     */
+    private static @Nullable Object runStep(
+            VectorStep step, List<@Nullable Object> raw, VectorStepConsumerContract consumer)
+            throws Exception {
+        Object result =
+                isSameStep(step)
+                        ? isSame(getEarlierResult(step, 0, raw), getEarlierResult(step, 1, raw))
+                        : consumer.consume(step);
+
+        return step.catches() ? null : result;
+    }
+
+    private static @Nullable Object projectStep(
+            VectorStep step, @Nullable Object result, VectorStepProjectionContract projection)
+            throws Exception {
+        return step.catches() || isSameStep(step) ? result : projection.project(step, result);
+    }
+
+    private static boolean isSameStep(VectorStep step) {
+        return step.call().equals("same");
+    }
+
+    /** Get the raw result of the earlier step that an argument of `same` names. */
+    private static @Nullable Object getEarlierResult(
+            VectorStep step, int argument, List<@Nullable Object> raw) {
+        long index = VectorInput.integer(step.getArgument(argument));
+
+        if (index < 0 || index >= raw.size()) {
+            throw new VectorDefectException(
+                    "The step `same` names the step " + index + ", which did not run yet");
+        }
+
+        return raw.get((int) index);
+    }
+
+    /** Check whether two raw results are the same object, or the same plain value. */
+    private static boolean isSame(@Nullable Object first, @Nullable Object second) {
+        // Java can hold one number or text in two objects.
+        return first instanceof Number || first instanceof String || first instanceof Boolean
+                ? first.equals(second)
+                : first == second;
+    }
+
     private Outcome getOutcome(VectorCase vectorCase, VectorConsumerContract consumer) {
         Object result;
 
@@ -124,8 +264,7 @@ public final class VectorRunner {
     }
 
     private Outcome getOutcomeOfThrowable(VectorCase vectorCase, Throwable throwable) {
-        Optional<Throwable> defect =
-                getCause(throwable, cause -> isDefect(cause, cause == throwable));
+        Optional<Throwable> defect = getDefect(throwable);
 
         if (defect.isPresent()) {
             return new Outcome(
@@ -133,7 +272,7 @@ public final class VectorRunner {
                     "The test itself failed, not the operation: " + getReason(defect.get()));
         }
 
-        Optional<Throwable> failure = getCause(throwable, VectorFailureException.class::isInstance);
+        Optional<Throwable> failure = getFailureOfThrowable(throwable);
 
         if (failure.isPresent()) {
             return getFailure(getReason(failure.get()));
@@ -168,6 +307,23 @@ public final class VectorRunner {
         }
 
         return getPass();
+    }
+
+    /** Get the throwable in a chain that is a defect of the test. */
+    private Optional<Throwable> getDefect(Throwable throwable) {
+        return getCause(throwable, cause -> isDefect(cause, cause == throwable));
+    }
+
+    /** Get the failure that a throwable carries, which satisfies no case. */
+    private static Optional<Throwable> getFailureOfThrowable(Throwable throwable) {
+        return getCause(throwable, VectorFailureException.class::isInstance);
+    }
+
+    /**
+     * Check whether a throwable is no result of the operation, so it leaves the steps unchanged.
+     */
+    private boolean isFinal(Throwable throwable) {
+        return getDefect(throwable).isPresent() || getFailureOfThrowable(throwable).isPresent();
     }
 
     /**
@@ -205,9 +361,12 @@ public final class VectorRunner {
 
     /** Write the name and the message of a throwable. */
     private String describe(Throwable throwable) {
-        String name = names.apply(throwable).stream().findFirst().orElse(getClassName(throwable));
+        return "`" + getName(throwable) + "`: " + getReason(throwable);
+    }
 
-        return "`" + name + "`: " + getReason(throwable);
+    /** Get the outermost shared name of a throwable, or its class name where it has none. */
+    private String getName(Throwable throwable) {
+        return names.apply(throwable).stream().findFirst().orElse(getClassName(throwable));
     }
 
     /** Get the message of a throwable, or its class when it has none. */
