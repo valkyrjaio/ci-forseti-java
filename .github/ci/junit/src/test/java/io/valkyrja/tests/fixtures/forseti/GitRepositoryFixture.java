@@ -18,11 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/**
- * A git repository with a copy of a valid checkout that a test changes.
- *
- * @param home The directory that holds the repository, and the home directory of git
- */
+/** A git repository with a copy of a valid checkout that a test changes. */
 public record GitRepositoryFixture(Path home) {
 
     /** Copy a valid checkout to a directory, relative to the root of the repository. */
