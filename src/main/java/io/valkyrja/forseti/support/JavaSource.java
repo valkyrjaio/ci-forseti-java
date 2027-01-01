@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;
@@ -38,7 +39,10 @@ public final class JavaSource {
         try {
             JavacTask task =
                     (JavacTask)
-                            ToolProvider.getSystemJavaCompiler()
+                            Objects.requireNonNull(
+                                            ToolProvider.getSystemJavaCompiler(),
+                                            "The vector tests need a JDK, and this Java runtime"
+                                                    + " has no compiler")
                                     .getTask(
                                             null,
                                             null,
@@ -96,6 +100,7 @@ public final class JavaSource {
         }
 
         private static String getName(ExpressionTree method) {
+            // The parser gives a call one of these two kinds, also in source with a syntax error.
             return method instanceof MemberSelectTree member
                     ? member.getIdentifier().toString()
                     : ((IdentifierTree) method).getName().toString();
