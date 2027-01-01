@@ -62,7 +62,8 @@ final class ConsumedOperationsTest {
                 Arguments.of("loader.getCases(OPERATION);", none),
                 Arguments.of("loader.getCases(1);", none),
                 Arguments.of("loader.getCases();", none),
-                Arguments.of("loader.getCases(", none));
+                Arguments.of("loader.getCases(", none),
+                Arguments.of("loader.@A getCases(\"mail.send\");", none));
     }
 
     @ParameterizedTest

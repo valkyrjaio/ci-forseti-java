@@ -100,10 +100,14 @@ public final class JavaSource {
         }
 
         private static String getName(ExpressionTree method) {
-            // The parser gives a call one of these two kinds, also in source with a syntax error.
-            return method instanceof MemberSelectTree member
-                    ? member.getIdentifier().toString()
-                    : ((IdentifierTree) method).getName().toString();
+            if (method instanceof MemberSelectTree member) {
+                return member.getIdentifier().toString();
+            }
+
+            // The parser also accepts `a.@B c()`, which the compiler rejects later.
+            return method instanceof IdentifierTree identifier
+                    ? identifier.getName().toString()
+                    : "";
         }
     }
 }
