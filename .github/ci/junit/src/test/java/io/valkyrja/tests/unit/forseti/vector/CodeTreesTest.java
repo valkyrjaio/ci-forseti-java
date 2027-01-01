@@ -60,7 +60,7 @@ final class CodeTreesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"io.valkyrja.absent", "io.valkyrja.tests."})
+    @ValueSource(strings = {"io.valkyrja.absent", "io.valkyrja.tests.", "io/valkyrja/tests"})
     void aPackageThatDoesNotExistIsADefect(String name) {
         List<String> tests = List.of(TESTS, name);
 

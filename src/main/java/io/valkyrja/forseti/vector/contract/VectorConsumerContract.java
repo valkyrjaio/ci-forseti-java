@@ -14,5 +14,5 @@ import org.jspecify.annotations.Nullable;
 public interface VectorConsumerContract {
 
     /** Call the code under test with the input of a case, and get the projected result. */
-    @Nullable Object consume(@Nullable Object input) throws Exception;
+    @Nullable Object consume(@Nullable Object input) throws Throwable;
 }

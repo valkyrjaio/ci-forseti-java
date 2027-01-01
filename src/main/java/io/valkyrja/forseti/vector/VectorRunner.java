@@ -27,6 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 public final class VectorRunner {
 
+    private static final String ABORTED_TEST = "org.opentest4j.TestAbortedException";
+
     private final CodeTrees trees;
 
     private final Function<Throwable, List<String>> names;
@@ -182,8 +184,9 @@ public final class VectorRunner {
             return trees.isRaisedByTests(throwable).orElse(unknown);
         }
 
-        // Each test framework extends the assertion error of the JDK.
-        return throwable instanceof AssertionError;
+        // Each test framework extends the assertion error of the JDK, but not for an assumption.
+        return throwable instanceof AssertionError
+                || throwable.getClass().getName().equals(ABORTED_TEST);
     }
 
     /** Check whether the JDK declares the class of a throwable. */

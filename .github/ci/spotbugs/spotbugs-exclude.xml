@@ -27,7 +27,7 @@
     <!-- The consumer calls code that the harness does not know, so it can throw anything. -->
     <Match>
         <Class name="io.valkyrja.forseti.vector.contract.VectorConsumerContract" />
-        <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION" />
+        <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_THROWABLE" />
     </Match>
 
 </FindBugsFilter>

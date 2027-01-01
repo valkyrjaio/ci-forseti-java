@@ -25,11 +25,13 @@ import io.valkyrja.tests.fixtures.forseti.source.SampleFirstExceptionFixture;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.opentest4j.TestAbortedException;
 
 final class VectorRunnerTest {
 
@@ -57,6 +59,7 @@ final class VectorRunnerTest {
         return Stream.of(
                 Arguments.of(new IllegalStateException("a"), "a"),
                 Arguments.of(new SQLException("a"), "a"),
+                Arguments.of(new TestAbortedException("a"), "a"),
                 Arguments.of(new SQLException(), "java.sql.SQLException"),
                 Arguments.of(wrap(wrap(new IllegalStateException("a"))), "a"));
     }
@@ -151,6 +154,18 @@ final class VectorRunnerTest {
                                 getCase(null, true),
                                 input -> {
                                     throw wrap(SampleErrorFixture.getAssertionError());
+                                }));
+    }
+
+    @Test
+    void theConsumerCanThrowTheCauseOfAnError() {
+        assertEquals(
+                new Outcome(OutcomeStatus.PASS, ""),
+                new VectorRunner(TREES)
+                        .check(
+                                getCase(NAME, false),
+                                input -> {
+                                    throw new ExecutionException(wrap(null)).getCause();
                                 }));
     }
 

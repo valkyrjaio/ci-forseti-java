@@ -57,6 +57,7 @@ public final class CodeTrees {
     private static String getPrefix(String name) {
         // A wrong package could turn a defect of the test into a result of the port.
         if (name.endsWith(".")
+                || name.contains("/")
                 || CodeTrees.class.getResource("/" + name.replace('.', '/')) == null) {
             throw new VectorDefectException("Cannot find the package `" + name + "`");
         }

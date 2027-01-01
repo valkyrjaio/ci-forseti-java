@@ -110,8 +110,8 @@ cause of it, or the case reports a defect of the test.
   operation.
 - The second argument of the constructor gives the shared names of a throwable,
   where they are not the class name.
-- A `java.lang.Error` of your code, such as a `StackOverflowError`, always fails
-  the case.
+- A `java.lang.Error` that your code throws, such as a `StackOverflowError`,
+  never satisfies a case that expects a failure, unless your code wraps it.
 
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
