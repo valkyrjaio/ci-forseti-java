@@ -22,9 +22,11 @@ Installation
 
 ```kotlin
 dependencies {
-    testImplementation("io.valkyrja:ci-forseti:27.0.0")
+    testImplementation("io.valkyrja:ci-forseti:<version>")
 }
 ```
+
+The Maven Central badge shows the latest version.
 
 Versioning and Release Process
 ------------------------------
