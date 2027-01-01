@@ -83,15 +83,12 @@ public final class ValueComparison {
         return expected.stream().allMatch(element -> isEqual(element, others.next()));
     }
 
-    /**
-     * Check that a list holds each expected element as often as the expected list does.
-     *
-     * <p>Each expected element takes the first equal one, so a projection marks each list inside a
-     * marked list, or none.
-     */
+    /** Check that a list holds each expected element as often as the expected list does. */
     private static boolean isEqualInAnyOrder(List<?> expected, List<?> actual) {
         List<@Nullable Object> others = new ArrayList<>(actual);
 
+        // Each element takes the first equal one, so a projection marks each list in a marked list,
+        // or none.
         for (Object element : expected) {
             Iterator<@Nullable Object> candidates = others.iterator();
             boolean found = false;
