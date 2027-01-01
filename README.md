@@ -62,6 +62,23 @@ for (VectorCase item : loader.getCases("container.manager.child-container.get-se
 }
 ```
 
+`VectorInput` reads each value of an input as the type that the test needs. A
+value of another type is a defect of the test, so a vector that changes its
+shape never passes by accident:
+
+```java
+import io.valkyrja.forseti.vector.VectorInput;
+import java.util.Map;
+
+Map<String, Object> input = VectorInput.map(item.input());
+
+String path = VectorInput.string(input.get("path"));
+Long length = VectorInput.optional(input.get("length"), VectorInput::integer);
+Mode mode = VectorInput.name(input.get("mode"), Map.of("READ", Mode.READ, "WRITE", Mode.WRITE));
+```
+
+`bool()` reads a boolean, because `boolean` is a reserved word in Java.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 
