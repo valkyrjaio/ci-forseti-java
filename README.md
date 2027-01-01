@@ -69,8 +69,9 @@ shape never passes by accident:
 ```java
 import io.valkyrja.forseti.vector.VectorInput;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
-Map<String, Object> input = VectorInput.map(item.input());
+Map<String, @Nullable Object> input = VectorInput.map(item.input());
 
 String path = VectorInput.string(input.get("path"));
 Long length = VectorInput.optional(input.get("length"), VectorInput::integer);

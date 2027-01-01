@@ -11,6 +11,7 @@ package io.valkyrja.tests.unit.forseti.vector;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.valkyrja.forseti.support.ValueText;
 import io.valkyrja.forseti.throwable.exception.VectorDefectException;
@@ -18,6 +19,7 @@ import io.valkyrja.forseti.vector.VectorInput;
 import java.math.BigInteger;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -72,6 +74,18 @@ final class VectorInputTest {
         List<Object> list = Collections.singletonList(null);
 
         assertEquals(list, VectorInput.list(list));
+    }
+
+    @Test
+    void aMapKeepsItsNulls() {
+        Map<String, Object> map = Collections.singletonMap("a", null);
+
+        assertEquals(map, VectorInput.map(map));
+    }
+
+    @Test
+    void trueReadsAsTrue() {
+        assertTrue(VectorInput.bool(true));
     }
 
     @Test

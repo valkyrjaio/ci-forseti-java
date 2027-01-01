@@ -120,7 +120,8 @@ public final class VectorInput {
      *
      * @param read Reads a value that is not null
      */
-    public static <T> @Nullable T optional(@Nullable Object value, Function<Object, T> read) {
+    public static <T extends @Nullable Object> @Nullable T optional(
+            @Nullable Object value, Function<Object, T> read) {
         return value == null ? null : read.apply(value);
     }
 

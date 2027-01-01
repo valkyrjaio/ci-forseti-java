@@ -34,11 +34,12 @@ final class ReadInputTest {
     void vector(Map<String, Object> input, Map<String, Object> expect) {
         if (expect.get("status").equals("pass")) {
             Object result = read((String) input.get("read"), input);
+            Object expected = expect.get("result");
 
             // Jackson gives the smallest type that holds a whole number, and the read gives a long.
             assertEquals(
-                    expect.get("result"),
-                    result instanceof Long whole ? (Object) Math.toIntExact(whole) : result);
+                    result instanceof Long ? (Object) ((Number) expected).longValue() : expected,
+                    result);
 
             return;
         }
