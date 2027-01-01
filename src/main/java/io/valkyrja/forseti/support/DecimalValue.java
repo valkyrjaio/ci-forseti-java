@@ -18,13 +18,13 @@ public final class DecimalValue {
     /** Get the exact value of a number, or null for an infinite number and for no number. */
     @SuppressWarnings("java:S2111")
     public static @Nullable BigDecimal fromNumber(Number number) {
-        // BigDecimal.valueOf reads the text of a double, which is a rounded value.
-        if (number instanceof Double || number instanceof Float) {
-            double value = number.doubleValue();
-
-            return Double.isFinite(value) ? new BigDecimal(value) : null;
+        try {
+            // BigDecimal.valueOf reads the text of a double, which is a rounded value.
+            return number instanceof Double || number instanceof Float
+                    ? new BigDecimal(number.doubleValue())
+                    : new BigDecimal(number.toString());
+        } catch (NumberFormatException exception) {
+            return null;
         }
-
-        return new BigDecimal(number.toString());
     }
 }
