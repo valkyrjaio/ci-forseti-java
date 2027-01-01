@@ -8,6 +8,8 @@ The Java harness for the test vectors of
 [`valkyrjaio/forseti`][forseti url]. A vector states one behavior of Valkyrja as
 data, and every language port runs the same vectors.
 
+The harness is on the [`master`][master url] branch, and this branch holds none.
+
 <p>
     <a href="https://github.com/valkyrjaio/ci-forseti-java"><img src="https://img.shields.io/badge/Java-21--25-orange" alt="Java Version"></a>
     <a href="https://github.com/valkyrjaio/ci-forseti-java/blob/26.x/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
