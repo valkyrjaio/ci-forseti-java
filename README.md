@@ -8,16 +8,19 @@ The Java harness for the test vectors of
 [`valkyrjaio/forseti`][forseti url]. A vector states one behavior of Valkyrja as
 data, and every language port runs the same vectors.
 
-The package starts at version 27, and its work lands on `master`. This branch holds no harness.
-
 <p>
-    <a href="https://central.sonatype.com/artifact/io.valkyrja/ci-forseti"><img src="https://img.shields.io/maven-central/v/io.valkyrja/ci-forseti?label=Maven%20Central" alt="Latest Stable Version"></a>
     <a href="https://github.com/valkyrjaio/ci-forseti-java"><img src="https://img.shields.io/badge/Java-21--25-orange" alt="Java Version"></a>
     <a href="https://github.com/valkyrjaio/ci-forseti-java/blob/26.x/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
     <a href="https://github.com/valkyrjaio/ci-forseti-java/actions/workflows/ci.yml?query=branch%3A26.x"><img src="https://github.com/valkyrjaio/ci-forseti-java/actions/workflows/ci.yml/badge.svg?branch=26.x" alt="CI Status"></a>
     <a href="https://coveralls.io/github/valkyrjaio/ci-forseti-java?branch=26.x"><img src="https://coveralls.io/repos/github/valkyrjaio/ci-forseti-java/badge.svg?branch=26.x" alt="Coverage Status" /></a>
     <a href="https://sonarcloud.io/summary/new_code?id=valkyrjaio_ci-forseti-java"><img src="https://sonarcloud.io/api/project_badges/measure?project=valkyrjaio_ci-forseti-java&metric=sqale_rating" alt="Maintainability Rating" /></a>
 </p>
+
+Installation
+------------
+
+The first version of this package is 27.0.0. Its work lands on the
+[`master`][master url] branch.
 
 Versioning and Release Process
 ------------------------------
@@ -50,6 +53,7 @@ This package is open-source software licensed under the
 [MIT license][MIT license url]. See [`LICENSE.md`](./LICENSE.md).
 
 [forseti url]: https://github.com/valkyrjaio/forseti
+[master url]: https://github.com/valkyrjaio/ci-forseti-java/tree/master
 [vocabulary url]: https://github.com/valkyrjaio/.github/blob/26.x/VOCABULARY.md
 [contributing url]: https://github.com/valkyrjaio/.github/blob/26.x/CONTRIBUTING.md
 [security vulnerabilities url]: https://github.com/valkyrjaio/.github/blob/26.x/SECURITY.md

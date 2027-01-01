@@ -10,8 +10,6 @@ import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 
 plugins {
     java
-    `maven-publish`
-    signing
     id("com.github.ben-manes.versions") version "0.67.0"
     id("se.patrikerdes.use-latest-versions") version "0.2.19"
 }
@@ -43,47 +41,6 @@ repositories {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-}
-
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
-            pom {
-                name.set("Valkyrja Forseti")
-                description.set("The Forseti test vector harness for the Valkyrja Project.")
-                url.set("https://github.com/valkyrjaio/ci-forseti-java")
-                licenses {
-                    license {
-                        name.set("MIT License")
-                        url.set("https://opensource.org/licenses/MIT")
-                    }
-                }
-                developers {
-                    developer {
-                        id.set("melechmizrachi")
-                        name.set("Melech Mizrachi")
-                        email.set("melechmizrachi@gmail.com")
-                    }
-                }
-                scm {
-                    connection.set("scm:git:git://github.com/valkyrjaio/ci-forseti-java.git")
-                    developerConnection.set("scm:git:ssh://github.com/valkyrjaio/ci-forseti-java.git")
-                    url.set("https://github.com/valkyrjaio/ci-forseti-java")
-                }
-            }
-        }
-    }
-    repositories {
-        maven {
-            name = "MavenCentral"
-            url = uri("https://central.sonatype.com/api/v1/publisher/upload")
-        }
-    }
-}
-
-signing {
-    sign(publishing.publications["maven"])
 }
 
 // CI tasks — run from the project root without cd-ing into each CI directory
