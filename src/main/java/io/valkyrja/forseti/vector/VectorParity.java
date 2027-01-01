@@ -13,15 +13,24 @@ import io.valkyrja.forseti.manifest.Manifest;
 import io.valkyrja.forseti.outcome.data.Outcome;
 import io.valkyrja.forseti.outcome.enum_.OutcomeStatus;
 import io.valkyrja.forseti.support.CodePointOrder;
+import io.valkyrja.forseti.support.DirectoryNames;
+import io.valkyrja.forseti.support.JavaSource;
 import io.valkyrja.forseti.throwable.exception.VectorDefectException;
 import io.valkyrja.forseti.throwable.exception.VectorFailureException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 public final class VectorParity {
+
+    /** The method of the loader and the method of the reporter that take an operation. */
+    private static final Set<String> CONSUMER_METHODS = Set.of("getCases", "provideVectors");
 
     private final Checkout checkout;
 
@@ -95,6 +104,44 @@ public final class VectorParity {
                                                     + outcome.message())
                                             .stripTrailing());
                 });
+    }
+
+    /**
+     * Get the operations that the Java files of a test tree pass to the loader or the reporter, in
+     * order.
+     */
+    public List<String> getConsumedOperations(Path directory) {
+        return getConsumedOperations(directory, CONSUMER_METHODS);
+    }
+
+    /**
+     * Get the operations that the Java files of a test tree pass to the named methods, in order.
+     *
+     * @param methods The name of each method that takes an operation as its first argument
+     */
+    public List<String> getConsumedOperations(Path directory, Set<String> methods) {
+        return getSourceFiles(directory).stream()
+                .flatMap(file -> JavaSource.readArguments(file, methods).stream())
+                .distinct()
+                .sorted(CodePointOrder::compare)
+                .toList();
+    }
+
+    /** Get the path of each Java file under a directory. */
+    private static List<Path> getSourceFiles(Path directory) {
+        List<Path> files = new ArrayList<>();
+
+        for (String name : DirectoryNames.read(directory)) {
+            Path path = directory.resolve(name);
+
+            if (Files.isDirectory(path)) {
+                files.addAll(getSourceFiles(path));
+            } else if (name.endsWith(".java")) {
+                files.add(path);
+            }
+        }
+
+        return files;
     }
 
     /** Run a check, and turn a throwable of the harness into its outcome. */
