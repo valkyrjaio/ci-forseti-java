@@ -36,5 +36,17 @@ jobs:
           {"name": "SpotBugs",    "directory": ".github/ci/spotbugs"},
           {"name": "JUnit",       "directory": ".github/ci/junit"}
         ]
-      info-class-path: src/main/java/io/valkyrja/template/constant/TemplateInfo.java
-      info-class-name: TemplateInfo
+      info-class-path: src/main/java/io/valkyrja/forseti/constant/ForsetiInfo.java
+      info-class-name: ForsetiInfo
+
+  publish:
+    needs: release
+    # A release that finds no pending commit skips the jobs that write a version, and this
+    # job would then offer the registry a version it holds already, which fails the run.
+    if: needs.release.outputs.should-release == 'true'
+    uses: valkyrjaio/.github/.github/workflows/_java-release-maven-publish.yml@6d2df22a45feb61ce2f036e93a0a5c48ddfb7fec
+    secrets:
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_SIGNING_KEY: ${{ secrets.MAVEN_SIGNING_KEY }}
+      MAVEN_SIGNING_KEY_PASSWORD: ${{ secrets.MAVEN_SIGNING_KEY_PASSWORD }}

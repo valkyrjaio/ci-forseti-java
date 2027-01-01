@@ -3,12 +3,9 @@
     SpotBugs exclude filter for the JUnit build's test tree.
 
     Kept separate from spotbugs-exclude.xml so `src` stays strict: nothing here
-    can loosen the template's own analysis. Every entry is a JUnit/fixture idiom
+    can loosen the package's own analysis. Every entry is a JUnit/fixture idiom
     that SpotBugs reports because it assumes production code — none of them
     describe a defect in a test.
-
-    This repo is the scaffolding source of truth, so this file ships with every
-    Java repo generated from it. Add repo-specific entries below the shared ones.
 -->
 <FindBugsFilter
         xmlns="https://github.com/spotbugs/filter/3.0.0"

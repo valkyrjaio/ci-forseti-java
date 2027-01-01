@@ -1,12 +1,12 @@
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
  * Released under the MIT License. See LICENSE.md for details.
  */
 
-package io.valkyrja.template.archunit;
+package io.valkyrja.forseti.archunit;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -31,9 +31,6 @@ import org.junit.jupiter.api.Test;
  *
  * <p>The classes are imported by path rather than scanned off the classpath so the two rule sets
  * stay strictly separated: src is checked by {@link ArchitectureTest}, the test tree only here.
- *
- * <p>This repo is the scaffolding source of truth for new Java repos, so these rules ship with
- * every repo generated from it.
  */
 public class TestArchitectureTest {
 

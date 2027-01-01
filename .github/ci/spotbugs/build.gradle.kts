@@ -1,5 +1,5 @@
 /*
- * This file is part of the Project Template package.
+ * This file is part of the Valkyrja Forseti package.
  *
  * Copyright (c) 2016-present Melech Mizrachi
  *
@@ -90,7 +90,7 @@ tasks.test {
 }
 
 // The test tree gets its own filter so `src` stays strict — the JUnit idioms excluded for the tests
-// can never loosen the template's own analysis.
+// can never loosen the package's own analysis.
 tasks.spotbugsTest {
     excludeFilter.set(layout.projectDirectory.file("spotbugs-exclude-test.xml"))
 }
