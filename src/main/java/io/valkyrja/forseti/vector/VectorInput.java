@@ -8,6 +8,7 @@
 
 package io.valkyrja.forseti.vector;
 
+import io.valkyrja.forseti.support.DecimalValue;
 import io.valkyrja.forseti.support.ValueText;
 import io.valkyrja.forseti.throwable.exception.VectorDefectException;
 import java.math.BigDecimal;
@@ -63,23 +64,19 @@ public final class VectorInput {
     }
 
     /** Read a whole number. */
-    @SuppressWarnings("java:S2111")
     public static long integer(@Nullable Object value) {
-        if (value instanceof Number number) {
-            try {
-                // BigDecimal.valueOf reads the text of a double, which is a rounded value.
-                BigDecimal decimal =
-                        number instanceof Double || number instanceof Float
-                                ? new BigDecimal(number.doubleValue())
-                                : new BigDecimal(number.toString());
+        BigDecimal decimal =
+                value instanceof Number number ? DecimalValue.fromNumber(number) : null;
 
-                return decimal.longValueExact();
-            } catch (ArithmeticException | NumberFormatException exception) {
-                throw getDefect("an integer", value);
-            }
+        if (decimal == null) {
+            throw getDefect("an integer", value);
         }
 
-        throw getDefect("an integer", value);
+        try {
+            return decimal.longValueExact();
+        } catch (ArithmeticException exception) {
+            throw getDefect("an integer", value);
+        }
     }
 
     /** Read a number. */
