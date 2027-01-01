@@ -62,6 +62,24 @@ for (VectorCase item : loader.getCases("container.manager.child-container.get-se
 }
 ```
 
+`VectorParity` checks that the checkout is at the pinned revision, with no
+local change. It gives an `Outcome`, and it never throws for a check that does
+not pass:
+
+```java
+import io.valkyrja.forseti.checkout.Checkout;
+import io.valkyrja.forseti.manifest.Manifest;
+import io.valkyrja.forseti.outcome.data.Outcome;
+import io.valkyrja.forseti.vector.VectorParity;
+import java.nio.file.Path;
+
+VectorParity parity =
+        new VectorParity(Checkout.fromEnvironment(), new Manifest(Path.of("parity.json")));
+Outcome outcome = parity.pinnedRevision();
+
+// outcome.status() is an OutcomeStatus, and outcome.message() gives the reason
+```
+
 A `VectorDefectException` reports a manifest, a checkout or a vector file that
 is not valid. [`TEST_VECTOR_HARNESS.md`][harness url] holds the full rules.
 

@@ -10,7 +10,6 @@ package io.valkyrja.forseti.support;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -43,13 +42,7 @@ public final class ValueText {
             return value;
         }
 
-        // The natural order of a string compares UTF-16 units, and a surrogate sorts before U+E000.
-        Map<String, @Nullable Object> sorted =
-                new TreeMap<>(
-                        (first, second) ->
-                                Arrays.compare(
-                                        first.codePoints().toArray(),
-                                        second.codePoints().toArray()));
+        Map<String, @Nullable Object> sorted = new TreeMap<>(CodePointOrder::compare);
 
         map.forEach((key, item) -> sorted.put(String.valueOf(key), sortKeys(item)));
 

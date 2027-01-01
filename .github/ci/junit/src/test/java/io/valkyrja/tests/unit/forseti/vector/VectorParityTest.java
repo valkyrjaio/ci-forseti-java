@@ -1,0 +1,63 @@
+/*
+ * This file is part of the Valkyrja Forseti package.
+ *
+ * Copyright (c) 2016-present Melech Mizrachi
+ *
+ * Released under the MIT License. See LICENSE.md for details.
+ */
+
+package io.valkyrja.tests.unit.forseti.vector;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.valkyrja.forseti.checkout.Checkout;
+import io.valkyrja.forseti.manifest.Manifest;
+import io.valkyrja.forseti.outcome.data.Outcome;
+import io.valkyrja.forseti.outcome.enum_.OutcomeStatus;
+import io.valkyrja.forseti.vector.VectorParity;
+import io.valkyrja.tests.fixtures.forseti.HarnessVectorFixture;
+import java.nio.file.Path;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+final class VectorParityTest {
+
+    @TempDir Path directory;
+
+    @Test
+    void aBrokenManifestIsADefectForAPlainCopyToo() {
+        VectorParity parity =
+                new VectorParity(
+                        new Checkout(directory),
+                        new Manifest(HarnessVectorFixture.getPath("manifests/no-pin.json")),
+                        Map.of());
+
+        assertEquals(
+                new Outcome(
+                        OutcomeStatus.DEFECT,
+                        "parity.json is not valid: `vectors` must be a full commit SHA"),
+                parity.pinnedRevision());
+    }
+
+    @Test
+    void theProcessSaysByDefaultWhetherTheCheckRunsInContinuousIntegration() {
+        Checkout checkout = new Checkout(directory);
+        Manifest manifest = new Manifest(HarnessVectorFixture.getPath("manifests/declared.json"));
+
+        assertEquals(
+                new VectorParity(checkout, manifest, System.getenv()).pinnedRevision(),
+                new VectorParity(checkout, manifest).pinnedRevision());
+    }
+
+    @Test
+    void noVariableMeansNoContinuousIntegration() {
+        Manifest manifest = new Manifest(HarnessVectorFixture.getPath("manifests/declared.json"));
+
+        assertEquals(
+                OutcomeStatus.SKIP,
+                new VectorParity(new Checkout(directory), manifest, Map.of())
+                        .pinnedRevision()
+                        .status());
+    }
+}
