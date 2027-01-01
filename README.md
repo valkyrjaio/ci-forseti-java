@@ -145,6 +145,49 @@ A third argument turns the raw result of a step into neutral data.
 `runNestedSteps()` runs the steps that an argument of a call holds. A factory can
 call it, because it throws only what your lambda throws.
 
+`VectorReporter` connects the package to JUnit. `provideVectors()` gives the
+cases of a parameterized test, and `assertVector()` runs one case:
+
+```java
+import io.valkyrja.forseti.checkout.Checkout;
+import io.valkyrja.forseti.manifest.Manifest;
+import io.valkyrja.forseti.vector.CodeTrees;
+import io.valkyrja.forseti.vector.VectorInput;
+import io.valkyrja.forseti.vector.VectorLoader;
+import io.valkyrja.forseti.vector.VectorReporter;
+import io.valkyrja.forseti.vector.VectorRunner;
+import io.valkyrja.forseti.vector.data.VectorCase;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+final class GreeterTest {
+
+    private static final VectorReporter REPORTER =
+            new VectorReporter(
+                    new VectorLoader(Checkout.fromEnvironment(), new Manifest(Path.of("parity.json"))),
+                    new VectorRunner(new CodeTrees("com.example", List.of("com.example.tests"))),
+                    Assumptions::abort);
+
+    static List<VectorCase> provideGreetings() {
+        return REPORTER.provideVectors("sample.greeter.greet");
+    }
+
+    @ParameterizedTest
+    @MethodSource("provideGreetings")
+    void greet(VectorCase item) {
+        REPORTER.assertVector(item, input -> Greeter.greet(VectorInput.string(input)));
+    }
+}
+```
+
+A gap and a skip call the third argument, which skips the test. A failure and a
+defect fail it. `assertOutcome()` reports an outcome of `VectorParity` in the
+same way. The package does not require JUnit, so another test framework works
+too when it skips a test with a call.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 

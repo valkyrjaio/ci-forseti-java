@@ -24,6 +24,11 @@ final class VectorCaseTest {
         assertEquals(create(1), first);
     }
 
+    @Test
+    void theTextIsTheId() {
+        assertEquals("a", create(1).toString());
+    }
+
     private static VectorCase create(Object input) {
         return new VectorCase(
                 "a",

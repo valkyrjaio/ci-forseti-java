@@ -22,6 +22,12 @@ public record VectorCase(
         Comparison compare,
         boolean declared) {
 
+    /** Get the id, which names the case in the report of a test framework. */
+    @Override
+    public String toString() {
+        return id;
+    }
+
     /** Create a copy with another input. */
     public VectorCase withInput(@Nullable Object input) {
         return new VectorCase(
