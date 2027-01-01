@@ -21,6 +21,7 @@ import io.valkyrja.tests.fixtures.forseti.HarnessVectorFixture;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -98,6 +99,35 @@ final class VectorLoaderTest {
     }
 
     @Test
+    void getOperationsGivesTheOperationsOfThePortInOrder() throws IOException {
+        writeFile("component/mail/vectors/send-all.json", getVector("mail.send-all", ""));
+        writeFile("component/mail/vectors/send.json", getVector("mail.send", ""));
+        writeFile("component/mail/vectors/smtp.json", getVector("mail.smtp", "smtp"));
+        writeFile("component/mail/vectors/log.json", getVector("mail.log", "log"));
+        writeFile("component/mail/vectors/README.md", "");
+
+        VectorLoader loader =
+                getLoader(
+                        "\"components\": [\"mail\"], \"adapters\": {\"mail\": [\"smtp\"]}",
+                        directory);
+
+        assertEquals(
+                List.of("mail.send", "mail.send-all", "mail.smtp"), loader.getOperations("mail"));
+    }
+
+    @Test
+    void getKnownComponentsGivesOnlyTheEntriesOfTheComponentDirectory() throws IOException {
+        writeFile("vectors/a.json", "{}");
+        writeFile("component/view/vectors/a.json", "{}");
+        writeFile("component/mail/vectors/a.json", "{}");
+        writeFile("component/bare/README.md", "");
+
+        assertEquals(
+                List.of("mail", "view"),
+                getLoader("\"components\": []", directory).getKnownComponents());
+    }
+
+    @Test
     void getFixtureGivesTheSourceOfAFileOrADirectory() throws IOException {
         VectorLoader loader = getLoader("\"components\": []", valid);
         Path letters = valid.resolve("component/sample/fixtures/letters");
@@ -133,6 +163,21 @@ final class VectorLoaderTest {
         Files.writeString(
                 directory.resolve("component/mail/vectors/send.json"),
                 "{\"operation\": \"mail.send\", " + content + "}");
+    }
+
+    private void writeFile(String path, String content) throws IOException {
+        Path file = directory.resolve(path);
+
+        Files.createDirectories(file.resolveSibling("."));
+        Files.writeString(file, content);
+    }
+
+    private static String getVector(String operation, String adapter) {
+        return "{\"operation\": \""
+                + operation
+                + "\","
+                + (adapter.isEmpty() ? "" : "\"adapter\": \"" + adapter + "\",")
+                + "\"cases\": [{\"id\": \"a\", \"expect\": 1}]}";
     }
 
     /** Create a loader whose manifest holds a pin and the given keys. */

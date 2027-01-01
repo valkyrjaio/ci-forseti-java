@@ -20,6 +20,7 @@ import io.valkyrja.tests.fixtures.forseti.HarnessVectorFixture;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -87,6 +88,59 @@ final class VectorParityTest {
                 new Checkout(repository.root(), repository.getEnvironment()),
                 new Manifest(manifest),
                 Map.of());
+    }
+
+    @Test
+    void anUndeclaredComponentWithEveryConsumerIsAGapWithNoList() {
+        assertEquals(
+                new Outcome(
+                        OutcomeStatus.GAP,
+                        "Gap: parity.json does not declare the component `sample`."),
+                getUndeclaredParity()
+                        .consumers(
+                                "sample",
+                                List.of(
+                                        "sample.disk.write",
+                                        "sample.greeter.describe",
+                                        "sample.greeter.greet",
+                                        "sample.greeter.read")));
+    }
+
+    @Test
+    void anUndeclaredComponentWithNoVectorsIsADefect() {
+        Path vectors = HarnessVectorFixture.getPath("checkouts/valid/component/absent/vectors");
+
+        assertEquals(
+                new Outcome(
+                        OutcomeStatus.DEFECT,
+                        "Cannot read `" + vectors + "`: it is not a readable directory"),
+                getUndeclaredParity().consumers("absent", List.of()));
+    }
+
+    @Test
+    void anAdapterOfAComponentWithNoVectorsIsUnknown() throws IOException {
+        Path manifest =
+                Files.writeString(
+                        directory.resolve("parity.json"),
+                        "{\"vectors\": \""
+                                + "a".repeat(40)
+                                + "\", \"components\": [], \"adapters\": {\"sample\": [\"disk\"],"
+                                + " \"absent\": [\"b\", \"a\"]}}");
+
+        assertEquals(
+                new Outcome(
+                        OutcomeStatus.FAILURE,
+                        "No vectors exist for the adapters: absent.a, absent.b"),
+                new VectorParity(
+                                new Checkout(HarnessVectorFixture.getPath("checkouts/valid")),
+                                new Manifest(manifest))
+                        .knownAdapters());
+    }
+
+    private static VectorParity getUndeclaredParity() {
+        return new VectorParity(
+                new Checkout(HarnessVectorFixture.getPath("checkouts/valid")),
+                new Manifest(HarnessVectorFixture.getPath("manifests/undeclared.json")));
     }
 
     @Test
