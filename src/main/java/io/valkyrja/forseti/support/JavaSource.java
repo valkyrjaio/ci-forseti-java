@@ -22,9 +22,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
 import javax.tools.ToolProvider;
@@ -36,20 +36,31 @@ public final class JavaSource {
 
     /** Get each literal string that is the first argument of a call to one of the methods. */
     public static List<String> readArguments(Path file, Set<String> methods) {
+        return readArguments(file, methods, ToolProvider.getSystemJavaCompiler());
+    }
+
+    /**
+     * Get each literal string that is the first argument of a call to one of the methods.
+     *
+     * @param compiler The compiler that parses the file, or null when the Java runtime has none
+     */
+    public static List<String> readArguments(
+            Path file, Set<String> methods, @Nullable JavaCompiler compiler) {
+        if (compiler == null) {
+            throw new VectorDefectException(
+                    "Cannot read `" + file + "`: the Java runtime has no compiler, so use a JDK");
+        }
+
         try {
             JavacTask task =
                     (JavacTask)
-                            Objects.requireNonNull(
-                                            ToolProvider.getSystemJavaCompiler(),
-                                            "The vector tests need a JDK, and this Java runtime"
-                                                    + " has no compiler")
-                                    .getTask(
-                                            null,
-                                            null,
-                                            new DiagnosticCollector<>(),
-                                            List.of("-proc:none"),
-                                            null,
-                                            List.of(new Source(Files.readString(file))));
+                            compiler.getTask(
+                                    null,
+                                    null,
+                                    new DiagnosticCollector<>(),
+                                    List.of("-proc:none"),
+                                    null,
+                                    List.of(new Source(Files.readString(file))));
             ArgumentScanner scanner = new ArgumentScanner(methods);
 
             scanner.scan(task.parse(), null);
