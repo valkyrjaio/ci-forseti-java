@@ -34,6 +34,7 @@ final class VectorInputTest {
                 Arguments.of(7, 7L),
                 Arguments.of(9007199254740993L, 9007199254740993L),
                 Arguments.of(-0x1p63, Long.MIN_VALUE),
+                Arguments.of(1234567936f, 1234567936L),
                 Arguments.of(BigInteger.valueOf(Long.MAX_VALUE), Long.MAX_VALUE));
     }
 

@@ -69,7 +69,7 @@ public final class VectorInput {
             try {
                 // BigDecimal.valueOf reads the text of a double, which is a rounded value.
                 BigDecimal decimal =
-                        number instanceof Double
+                        number instanceof Double || number instanceof Float
                                 ? new BigDecimal(number.doubleValue())
                                 : new BigDecimal(number.toString());
 
