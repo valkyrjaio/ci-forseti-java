@@ -109,6 +109,12 @@ public record Checkout(Path path, Map<String, String> environment) {
         }
     }
 
+    @Override
+    public String toString() {
+        // The environment can hold secrets, and a failed assertion prints this text.
+        return "Checkout[path=" + path + "]";
+    }
+
     private GitResult runGit(String... arguments) throws IOException {
         List<String> command = new ArrayList<>(List.of("git", "-C", path.toString()));
         command.addAll(List.of(arguments));

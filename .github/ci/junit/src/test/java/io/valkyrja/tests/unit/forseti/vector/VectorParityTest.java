@@ -15,7 +15,10 @@ import io.valkyrja.forseti.manifest.Manifest;
 import io.valkyrja.forseti.outcome.data.Outcome;
 import io.valkyrja.forseti.outcome.enum_.OutcomeStatus;
 import io.valkyrja.forseti.vector.VectorParity;
+import io.valkyrja.tests.fixtures.forseti.GitRepositoryFixture;
 import io.valkyrja.tests.fixtures.forseti.HarnessVectorFixture;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -38,6 +41,52 @@ final class VectorParityTest {
                         OutcomeStatus.DEFECT,
                         "parity.json is not valid: `vectors` must be a full commit SHA"),
                 parity.pinnedRevision());
+    }
+
+    @Test
+    void theMessageOfAnotherRevisionNamesEachOne() throws IOException {
+        GitRepositoryFixture repository = new GitRepositoryFixture(directory).copyTo(".");
+
+        repository.initialize();
+
+        assertEquals(
+                new Outcome(
+                        OutcomeStatus.FAILURE,
+                        "The Forseti checkout is at "
+                                + repository.commit()
+                                + ", and parity.json pins "
+                                + "a".repeat(40)),
+                getParity(repository, "a".repeat(40)).pinnedRevision());
+    }
+
+    @Test
+    void theMessageOfLocalChangesNamesEachOne() throws IOException {
+        GitRepositoryFixture repository = new GitRepositoryFixture(directory).copyTo(".");
+
+        repository.initialize();
+
+        String revision = repository.commit();
+
+        Files.writeString(repository.root().resolve("B.md"), "");
+        Files.writeString(repository.root().resolve("A.md"), "");
+
+        assertEquals(
+                new Outcome(
+                        OutcomeStatus.FAILURE,
+                        "The Forseti checkout has local changes: A.md, B.md"),
+                getParity(repository, revision).pinnedRevision());
+    }
+
+    private VectorParity getParity(GitRepositoryFixture repository, String pin) throws IOException {
+        Path manifest =
+                Files.writeString(
+                        directory.resolve("parity.json"),
+                        "{\"vectors\": \"" + pin + "\", \"components\": []}");
+
+        return new VectorParity(
+                new Checkout(repository.root(), repository.getEnvironment()),
+                new Manifest(manifest),
+                Map.of());
     }
 
     @Test

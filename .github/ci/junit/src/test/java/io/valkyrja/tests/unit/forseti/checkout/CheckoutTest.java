@@ -11,6 +11,7 @@ package io.valkyrja.tests.unit.forseti.checkout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.valkyrja.forseti.checkout.Checkout;
 import io.valkyrja.forseti.throwable.exception.VectorFailureException;
@@ -33,8 +34,28 @@ final class CheckoutTest {
         Checkout checkout = Checkout.fromEnvironment();
 
         assertEquals(System.getenv("VALKYRJA_VECTORS_PATH"), checkout.path().toString());
-        assertEquals(System.getenv(), checkout.environment());
-        assertEquals(checkout, new Checkout(checkout.path()));
+        assertTrue(checkout.environment().equals(System.getenv()));
+        assertTrue(checkout.equals(new Checkout(checkout.path())));
+    }
+
+    @Test
+    void theTextHoldsNoValueOfTheEnvironment() {
+        assertEquals(
+                "Checkout[path=vectors]",
+                new Checkout(Path.of("vectors"), Map.of("TOKEN", "secret")).toString());
+    }
+
+    @Test
+    void gitGetsNoVariableOfAHook() throws IOException {
+        GitRepositoryFixture repository = new GitRepositoryFixture(directory).copyTo(".");
+        Map<String, String> variables = new HashMap<>(repository.getEnvironment());
+
+        repository.initialize();
+        repository.commit();
+        // Git reads each file as a new one when its index does not exist.
+        variables.put("GIT_INDEX_FILE", directory.resolve("absent").toString());
+
+        assertEquals(List.of(), new Checkout(repository.root(), variables).getChanges());
     }
 
     @Test
