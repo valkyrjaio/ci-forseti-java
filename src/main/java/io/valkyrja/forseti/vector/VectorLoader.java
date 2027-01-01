@@ -10,6 +10,8 @@ package io.valkyrja.forseti.vector;
 
 import io.valkyrja.forseti.checkout.Checkout;
 import io.valkyrja.forseti.manifest.Manifest;
+import io.valkyrja.forseti.support.CodePointOrder;
+import io.valkyrja.forseti.support.DirectoryNames;
 import io.valkyrja.forseti.support.JsonFile;
 import io.valkyrja.forseti.support.TemporaryCopy;
 import io.valkyrja.forseti.support.ValueText;
@@ -20,6 +22,7 @@ import io.valkyrja.forseti.vector.factory.VectorFileFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,10 +43,7 @@ public final class VectorLoader {
     /** Get the cases of one operation, in the order of the file. */
     public List<VectorCase> getCases(String operation) {
         String component = operation.split("\\.", 2)[0];
-        boolean declared = manifest.getDeclaredComponents().contains(component);
-        VectorFile file =
-                VectorFileFactory.fromMap(
-                        operation, JsonFile.readMap(getVectorPath(operation)), declared);
+        VectorFile file = getFile(operation);
 
         validateAdapter(operation, component, file.adapter());
 
@@ -68,6 +68,82 @@ public final class VectorLoader {
         }
 
         return path;
+    }
+
+    /** Get each component that has a {@code vectors/} directory, in order. */
+    public List<String> getKnownComponents() {
+        Path directory = checkout.path().resolve("component");
+
+        return DirectoryNames.read(directory).stream()
+                .filter(name -> Files.isDirectory(directory.resolve(name).resolve("vectors")))
+                .sorted(CodePointOrder::compare)
+                .toList();
+    }
+
+    /**
+     * Get each declared adapter that no vector file of its component names, as {@code
+     * component.name}, in order.
+     */
+    public List<String> getUnknownAdapters() {
+        List<String> known = getKnownComponents();
+        List<String> unknown = new ArrayList<>();
+
+        for (String component : manifest.getComponentsWithAdapters()) {
+            List<String> operations =
+                    known.contains(component) ? getAllOperations(component) : List.of();
+            Set<@Nullable String> adapters = new HashSet<>();
+
+            operations.forEach(operation -> adapters.add(getFile(operation).adapter()));
+
+            for (String adapter : manifest.getDeclaredAdapters(component)) {
+                if (!adapters.contains(adapter)) {
+                    unknown.add(component + "." + adapter);
+                }
+            }
+        }
+
+        unknown.sort(CodePointOrder::compare);
+
+        return unknown;
+    }
+
+    /** Get the operations of one component that the port consumes, in order. */
+    public List<String> getOperations(String component) {
+        Set<@Nullable String> consumed = new HashSet<>(manifest.getDeclaredAdapters(component));
+
+        // A file that names no adapter is for every port.
+        consumed.add(null);
+
+        return getAllOperations(component).stream()
+                .filter(operation -> consumed.contains(getFile(operation).adapter()))
+                .toList();
+    }
+
+    /** Get the operation of each vector file of a component, in order. */
+    private List<String> getAllOperations(String component) {
+        String extension = ".json";
+
+        // The order is that of the operations, because the extension changes the order of the
+        // files `all.json` and `all-by.json`.
+        return DirectoryNames.read(
+                        checkout.path().resolve("component").resolve(component).resolve("vectors"))
+                .stream()
+                .filter(name -> name.endsWith(extension))
+                .map(
+                        name ->
+                                component
+                                        + "."
+                                        + name.substring(0, name.length() - extension.length()))
+                .sorted(CodePointOrder::compare)
+                .toList();
+    }
+
+    private VectorFile getFile(String operation) {
+        // The manifest is checked before the operation.
+        boolean declared = manifest.getDeclaredComponents().contains(operation.split("\\.", 2)[0]);
+
+        return VectorFileFactory.fromMap(
+                operation, JsonFile.readMap(getVectorPath(operation)), declared);
     }
 
     private Path getVectorPath(String operation) {

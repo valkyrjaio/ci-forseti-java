@@ -11,6 +11,7 @@ package io.valkyrja.forseti.manifest;
 import io.valkyrja.forseti.support.JsonFile;
 import io.valkyrja.forseti.throwable.exception.VectorDefectException;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,11 @@ public final class Manifest {
     /** Get the adapters that the manifest declares for a component. */
     public List<String> getDeclaredAdapters(String component) {
         return getData().adapters().getOrDefault(component, List.of());
+    }
+
+    /** Get the components for which the manifest declares adapters. */
+    public Set<String> getComponentsWithAdapters() {
+        return getData().adapters().keySet();
     }
 
     /** Get the providers that the manifest lists as not built. */
@@ -107,7 +113,7 @@ public final class Manifest {
             throw getInvalidException(reason);
         }
 
-        return adapters;
+        return Collections.unmodifiableMap(adapters);
     }
 
     private static List<String> getNames(@Nullable Object value, String reason) {
