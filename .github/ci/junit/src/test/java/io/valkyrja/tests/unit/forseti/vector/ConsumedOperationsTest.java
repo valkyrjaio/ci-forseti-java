@@ -56,6 +56,8 @@ final class ConsumedOperationsTest {
                 Arguments.of("// loader.getCases(\"mail.send\");", none),
                 Arguments.of("String a = \"getCases(\\\"mail.send\\\")\";", none),
                 Arguments.of("loader.getFixture(\"mail.send\");", none),
+                // The Java parser joins two literal strings into one.
+                Arguments.of("loader.getCases(\"mail.\" + \"send\");", send),
                 Arguments.of("loader.getCases(\"mail.\" + name);", none),
                 Arguments.of("loader.getCases(OPERATION);", none),
                 Arguments.of("loader.getCases(1);", none),
