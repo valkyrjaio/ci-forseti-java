@@ -1,0 +1,22 @@
+/*
+ * This file is part of the Valkyrja Forseti package.
+ *
+ * Copyright (c) 2016-present Melech Mizrachi
+ *
+ * Released under the MIT License. See LICENSE.md for details.
+ */
+
+package io.valkyrja.forseti.throwable.exception;
+
+import io.valkyrja.forseti.throwable.exception.abstract_.ForsetiRuntimeException;
+
+public final class VectorDefectException extends ForsetiRuntimeException {
+
+    public VectorDefectException(String message) {
+        super(message);
+    }
+
+    public VectorDefectException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
