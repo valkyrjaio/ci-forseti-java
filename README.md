@@ -138,6 +138,9 @@ Outcome outcome =
                                         }));
 ```
 
+The runner handles the call `same` itself, so your lambda never gets it. A step
+that names no object has `parent` as its `on()`, and a nested step has null.
+
 A third argument turns the raw result of a step into neutral data.
 `runNestedSteps()` runs the steps that an argument of a call holds. A factory can
 call it, because it throws only what your lambda throws.
