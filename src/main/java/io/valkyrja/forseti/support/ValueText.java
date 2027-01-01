@@ -9,10 +9,11 @@
 package io.valkyrja.forseti.support;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.ArrayList;
+import io.valkyrja.forseti.vector.data.AnyOrderList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 public final class ValueText {
@@ -21,31 +22,42 @@ public final class ValueText {
 
     private ValueText() {}
 
-    /** Write a value of a JSON file as the text that a message shows. */
+    /** Write a value as the text that a message shows. */
     public static String fromValue(@Nullable Object value) {
-        return MAPPER.valueToTree(sortKeys(value)).toString();
+        if (value instanceof AnyOrderList list) {
+            return fromList(list.elements());
+        }
+
+        if (value instanceof List<?> list) {
+            return fromList(list);
+        }
+
+        if (value instanceof Map<?, ?> map) {
+            return fromMap(map);
+        }
+
+        if (value == null
+                || value instanceof String
+                || value instanceof Boolean
+                || (value instanceof Number number && DecimalValue.fromNumber(number) != null)) {
+            return MAPPER.valueToTree(value).toString();
+        }
+
+        return "<" + value.getClass().getTypeName() + ">";
     }
 
-    /** Put the keys of each map in the order of their code points. */
-    private static @Nullable Object sortKeys(@Nullable Object value) {
-        if (value instanceof List<?> list) {
-            List<@Nullable Object> sorted = new ArrayList<>();
+    private static String fromList(List<?> list) {
+        return list.stream().map(ValueText::fromValue).collect(Collectors.joining(",", "[", "]"));
+    }
 
-            for (Object item : list) {
-                sorted.add(sortKeys(item));
-            }
+    /** Write a map with its keys in the order of their code points. */
+    private static String fromMap(Map<?, ?> map) {
+        Map<String, String> entries = new TreeMap<>(CodePointOrder::compare);
 
-            return sorted;
-        }
+        map.forEach((key, value) -> entries.put(String.valueOf(key), fromValue(value)));
 
-        if (!(value instanceof Map<?, ?> map)) {
-            return value;
-        }
-
-        Map<String, @Nullable Object> sorted = new TreeMap<>(CodePointOrder::compare);
-
-        map.forEach((key, item) -> sorted.put(String.valueOf(key), sortKeys(item)));
-
-        return sorted;
+        return entries.entrySet().stream()
+                .map(entry -> fromValue(entry.getKey()) + ":" + entry.getValue())
+                .collect(Collectors.joining(",", "{", "}"));
     }
 }

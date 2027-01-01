@@ -10,7 +10,9 @@ package io.valkyrja.tests.unit.forseti.support;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.valkyrja.forseti.outcome.enum_.OutcomeStatus;
 import io.valkyrja.forseti.support.ValueText;
+import io.valkyrja.forseti.vector.data.AnyOrderList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,7 +46,18 @@ final class ValueTextTest {
                 Arguments.of("\"\\\n", "\"\\\"\\\\\\n\""),
                 Arguments.of(Arrays.asList(2, null, 1), "[2,null,1]"),
                 Arguments.of(outer, "{\"10\":4,\"9\":5,\"B\":3,\"b\":[{\"c\":null,\"d\":1}]}"),
-                Arguments.of(planes, "{\"\uFF5E\":2,\"\uD83D\uDE00\":1}"));
+                Arguments.of(planes, "{\"\uFF5E\":2,\"\uD83D\uDE00\":1}"),
+                Arguments.of(Map.of(), "{}"),
+                Arguments.of(List.of(), "[]"),
+                Arguments.of(Map.of(1, "a"), "{\"1\":\"a\"}"),
+                Arguments.of(true, "true"),
+                Arguments.of(1.5, "1.5"),
+                Arguments.of(Map.of("a", String.class), "{\"a\":<java.lang.Class>}"),
+                Arguments.of(
+                        OutcomeStatus.PASS, "<io.valkyrja.forseti.outcome.enum_.OutcomeStatus>"),
+                Arguments.of(new byte[0], "<byte[]>"),
+                Arguments.of(new AnyOrderList(List.of(2, 1)), "[2,1]"),
+                Arguments.of(Double.POSITIVE_INFINITY, "<java.lang.Double>"));
     }
 
     @ParameterizedTest
