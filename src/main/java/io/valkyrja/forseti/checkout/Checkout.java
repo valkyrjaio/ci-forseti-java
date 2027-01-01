@@ -13,9 +13,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/**
- * @param path The path of a Forseti checkout
- */
 public record Checkout(Path path) {
 
     public static final String PATH_VARIABLE = "VALKYRJA_VECTORS_PATH";

@@ -11,12 +11,6 @@ package io.valkyrja.forseti.vector.data;
 import io.valkyrja.forseti.vector.enum_.Comparison;
 import org.jspecify.annotations.Nullable;
 
-/**
- * @param expect The expected result, when {@code throwsName} is null and {@code fails} is false
- * @param throwsName The shared name of the expected throwable
- * @param message The message of the throwable that {@code throwsName} names
- * @param declared Whether the manifest declares the component
- */
 public record VectorCase(
         String id,
         String component,
