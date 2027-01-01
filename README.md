@@ -91,8 +91,9 @@ Outcome consumers =
 ```
 
 Write the operation as a literal string, as the first argument. An operation in
-a constant or a variable does not count. The method needs a JDK, because it
-reads the source with the Java compiler. Where your tests load the cases through
+a constant or a variable does not count. The method reads
+the source with the Java compiler, so a Java runtime that is not a JDK gives a
+`VectorDefectException`. Where your tests load the cases through
 a method of your own, name that method. The names replace the default ones,
 which are `getCases` and `provideVectors`, so name each of those that your tests
 call too:
