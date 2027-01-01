@@ -19,15 +19,6 @@ The package starts at version 27, and its work lands on `master`. This branch ho
     <a href="https://sonarcloud.io/summary/new_code?id=valkyrjaio_ci-forseti-java"><img src="https://sonarcloud.io/api/project_badges/measure?project=valkyrjaio_ci-forseti-java&metric=sqale_rating" alt="Maintainability Rating" /></a>
 </p>
 
-Installation
-------------
-
-```kotlin
-dependencies {
-    testImplementation("io.valkyrja:ci-forseti:27.0.0")
-}
-```
-
 Versioning and Release Process
 ------------------------------
 
