@@ -80,6 +80,39 @@ Mode mode = VectorInput.name(input.get("mode"), Map.of("READ", Mode.READ, "WRITE
 
 `bool()` reads a boolean, because `boolean` is a reserved word in Java.
 
+`VectorRunner` runs one case. It gives the input to your lambda, compares the
+result with the case, and gives an `Outcome`. It never throws for a case that
+does not pass:
+
+```java
+import io.valkyrja.forseti.outcome.data.Outcome;
+import io.valkyrja.forseti.vector.CodeTrees;
+import io.valkyrja.forseti.vector.VectorInput;
+import io.valkyrja.forseti.vector.VectorRunner;
+import java.util.List;
+
+VectorRunner runner = new VectorRunner(new CodeTrees("com.example", List.of("com.example.tests")));
+Outcome outcome = runner.check(item, input -> Greeter.greet(VectorInput.string(input)));
+```
+
+`CodeTrees` names the package of your source and the packages of your tests. A
+package includes each package below it, and a class in both counts as a test. An
+error that the JDK declares, such as a `NullPointerException`, is a defect of
+the test when a class of the tests raised it, and a result of your code when a
+class of the source did.
+
+Warning: your code can wrap an error before the test sees it. A `Future` gives
+an `ExecutionException`, which the JDK declares and the test raises. Throw the
+cause of it, or the case reports a defect of the test.
+
+- `VectorRunner.anyOrder(list)` marks a list whose order does not count.
+- `throw VectorRunner.unsupported(reason)` reports that your code lacks the
+  operation.
+- The second argument of the constructor gives the shared names of a throwable,
+  where they are not the class name.
+- A `java.lang.Error` of your code, such as a `StackOverflowError`, always fails
+  the case.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 
