@@ -25,7 +25,7 @@ public final class VectorReporter {
     /**
      * @param loader Reads the cases
      * @param runner Checks the cases
-     * @param skip Skips the current test of the test framework, with a reason
+     * @param skip Skips the current test of the test framework, with a reason. It must throw
      */
     public VectorReporter(VectorLoader loader, VectorRunner runner, Consumer<String> skip) {
         this.loader = loader;
@@ -51,7 +51,12 @@ public final class VectorReporter {
     public void assertOutcome(Outcome outcome) {
         switch (outcome.status()) {
             case PASS -> {}
-            case GAP, SKIP -> skip.accept(outcome.message());
+            case GAP, SKIP -> {
+                skip.accept(outcome.message());
+
+                // A test that goes on here would pass, and nothing would report the gap.
+                throw new AssertionError("The skip call did not throw: " + outcome.message());
+            }
             default -> throw new AssertionError(outcome.message());
         }
     }

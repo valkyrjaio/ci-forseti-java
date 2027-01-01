@@ -24,6 +24,7 @@ import io.valkyrja.forseti.vector.data.VectorCase;
 import io.valkyrja.tests.fixtures.forseti.HarnessVectorFixture;
 import io.valkyrja.tests.fixtures.forseti.SampleFixture;
 import java.util.List;
+import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -34,15 +35,7 @@ import org.opentest4j.TestAbortedException;
 
 final class ReportVectorsTest {
 
-    private static final VectorReporter REPORTER =
-            new VectorReporter(
-                    new VectorLoader(
-                            new Checkout(HarnessVectorFixture.getPath("checkouts/valid")),
-                            new Manifest(HarnessVectorFixture.getPath("manifests/declared.json"))),
-                    SampleFixture.getRunner(
-                            new CodeTrees(
-                                    SampleFixture.SOURCE, List.of("io.valkyrja.tests.functional"))),
-                    Assumptions::abort);
+    private static final VectorReporter REPORTER = getReporter(Assumptions::abort);
 
     static List<VectorCase> provideGreetings() {
         return REPORTER.provideVectors("sample.greeter.greet");
@@ -90,10 +83,32 @@ final class ReportVectorsTest {
     }
 
     @Test
+    void aSkipThatReturnsFailsTheTest() {
+        VectorReporter reporter = getReporter(reason -> {});
+        Outcome outcome = new Outcome(OutcomeStatus.GAP, "The reason");
+
+        assertEquals(
+                "The skip call did not throw: The reason",
+                assertThrowsExactly(AssertionError.class, () -> reporter.assertOutcome(outcome))
+                        .getMessage());
+    }
+
+    @Test
     void aPassReportsNothing() {
         Outcome outcome = new Outcome(OutcomeStatus.PASS, "");
 
         assertDoesNotThrow(() -> REPORTER.assertOutcome(outcome));
+    }
+
+    private static VectorReporter getReporter(Consumer<String> skip) {
+        return new VectorReporter(
+                new VectorLoader(
+                        new Checkout(HarnessVectorFixture.getPath("checkouts/valid")),
+                        new Manifest(HarnessVectorFixture.getPath("manifests/declared.json"))),
+                SampleFixture.getRunner(
+                        new CodeTrees(
+                                SampleFixture.SOURCE, List.of("io.valkyrja.tests.functional"))),
+                skip);
     }
 
     private static @Nullable String greet(String name) {

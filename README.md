@@ -186,7 +186,7 @@ final class GreeterTest {
 A gap and a skip call the third argument, which skips the test. A failure and a
 defect fail it. `assertOutcome()` reports an outcome of `VectorParity` in the
 same way. The package does not require JUnit, so another test framework works
-too when it skips a test with a call.
+too when it has a call that skips a test and throws.
 
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
