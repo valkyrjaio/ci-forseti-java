@@ -14,7 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import io.valkyrja.forseti.support.DecimalValue;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.concurrent.atomic.DoubleAdder;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -43,5 +45,14 @@ final class DecimalValueTest {
     void aNumberWithNoDecimalGivesNull(double number) {
         assertNull(DecimalValue.fromNumber(number));
         assertNull(DecimalValue.fromNumber((float) number));
+    }
+
+    @Test
+    void anotherNumberTypeWithNoDecimalGivesNull() {
+        DoubleAdder number = new DoubleAdder();
+
+        number.add(Double.NaN);
+
+        assertNull(DecimalValue.fromNumber(number));
     }
 }
