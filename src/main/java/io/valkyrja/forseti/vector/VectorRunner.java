@@ -114,37 +114,14 @@ public final class VectorRunner {
         List<@Nullable Object> results = new ArrayList<>();
 
         for (VectorStep step : list) {
-            int index = results.size();
-
             try {
                 Object result = runStep(step, raw, consumer);
 
                 results.add(projectStep(step, result, projection));
                 raw.add(result);
             } catch (Throwable throwable) {
-                if (isFinal(throwable)) {
-                    throw throwable;
-                }
-
-                if (step.catches()) {
-                    raw.add(null);
-                    results.add(getName(throwable));
-
-                    continue;
-                }
-
-                if (index == list.size() - 1) {
-                    throw throwable;
-                }
-
-                throw new VectorFailureException(
-                        "Step "
-                                + index
-                                + " `"
-                                + step.call()
-                                + "` threw before the last step: "
-                                + describe(throwable),
-                        throwable);
+                results.add(getCaughtName(throwable, step, results.size(), list.size()));
+                raw.add(null);
             }
         }
 
@@ -190,6 +167,27 @@ public final class VectorRunner {
         return step.catches() ? null : result;
     }
 
+    /** Get the name of the throwable of a step with `catches`, or end the run with it. */
+    private String getCaughtName(Throwable throwable, VectorStep step, int index, int count)
+            throws Throwable {
+        if (step.catches() && !isFinal(throwable)) {
+            return getName(throwable);
+        }
+
+        if (isFinal(throwable) || index == count - 1) {
+            throw throwable;
+        }
+
+        throw new VectorFailureException(
+                "Step "
+                        + index
+                        + " `"
+                        + step.call()
+                        + "` threw before the last step: "
+                        + describe(throwable),
+                throwable);
+    }
+
     private static @Nullable Object projectStep(
             VectorStep step, @Nullable Object result, VectorStepProjectionContract projection)
             throws Throwable {
@@ -215,9 +213,9 @@ public final class VectorRunner {
 
     /** Check whether two raw results are the same object, or the same plain value. */
     private static boolean isSame(@Nullable Object first, @Nullable Object second) {
-        // Java can hold one number or text in two objects.
+        // Java can hold one number or text in two objects, and one number in two types.
         return first instanceof Number || first instanceof String || first instanceof Boolean
-                ? first.equals(second)
+                ? ValueComparison.isEqual(first, second)
                 : first == second;
     }
 

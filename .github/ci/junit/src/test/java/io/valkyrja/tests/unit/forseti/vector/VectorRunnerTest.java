@@ -194,6 +194,8 @@ final class VectorRunnerTest {
                 Arguments.of(null, null, true),
                 Arguments.of(null, 1, false),
                 Arguments.of(1000L, Long.valueOf("1000"), true),
+                Arguments.of(1, 1L, true),
+                Arguments.of(1, "1", false),
                 Arguments.of(1, 2, false),
                 Arguments.of("text", String.join("", "te", "xt"), true),
                 Arguments.of(true, false, false));
