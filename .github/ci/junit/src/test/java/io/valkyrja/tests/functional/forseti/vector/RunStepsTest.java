@@ -70,11 +70,11 @@ final class RunStepsTest {
         }
     }
 
-    private @Nullable Object call(VectorStep step) throws Exception {
+    private @Nullable Object call(VectorStep step) {
         return call(step, step.on());
     }
 
-    private @Nullable Object call(VectorStep step, String on) throws Exception {
+    private @Nullable Object call(VectorStep step, String on) {
         switch (step.call()) {
             case "add" -> totals.merge(on, VectorInput.integer(step.getArgument(0)), Long::sum);
             case "total" -> {
