@@ -113,6 +113,38 @@ cause of it, or the case reports a defect of the test.
 - A `java.lang.Error` that your code throws, such as a `StackOverflowError`,
   never satisfies a case that expects a failure, unless your code wraps it.
 
+`runSteps()` runs the steps of an input and gives the result of each one. Your
+lambda maps each call to your code, and a call that it does not know is a defect
+of the test:
+
+```java
+import io.valkyrja.forseti.throwable.exception.VectorDefectException;
+
+Counter counter = new Counter();
+Outcome outcome =
+        runner.check(
+                item,
+                input ->
+                        runner.runSteps(
+                                VectorInput.map(input).get("steps"),
+                                step ->
+                                        switch (step.call()) {
+                                            case "add" -> {
+                                                counter.add(VectorInput.integer(step.getArgument(0)));
+                                                yield null;
+                                            }
+                                            case "total" -> counter.getTotal();
+                                            default -> throw new VectorDefectException("The test maps no call `" + step.call() + "`");
+                                        }));
+```
+
+The runner handles the call `same` itself, so your lambda never gets it. A step
+that names no object has `parent` as its `on()`, and a nested step has null.
+
+A third argument turns the raw result of a step into neutral data.
+`runNestedSteps()` runs the steps that an argument of a call holds. A factory can
+call it, because it throws only what your lambda throws.
+
 `VectorParity` checks the repository itself. Each check gives an `Outcome`, and
 it never throws for a check that does not pass:
 

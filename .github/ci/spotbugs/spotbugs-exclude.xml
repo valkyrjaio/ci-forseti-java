@@ -26,7 +26,12 @@
 
     <!-- The consumer calls code that the harness does not know, so it can throw anything. -->
     <Match>
-        <Class name="io.valkyrja.forseti.vector.contract.VectorConsumerContract" />
+        <Or>
+            <Class name="io.valkyrja.forseti.vector.VectorRunner" />
+            <Class name="io.valkyrja.forseti.vector.contract.VectorConsumerContract" />
+            <Class name="io.valkyrja.forseti.vector.contract.VectorStepConsumerContract" />
+            <Class name="io.valkyrja.forseti.vector.contract.VectorStepProjectionContract" />
+        </Or>
         <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_THROWABLE" />
     </Match>
 
